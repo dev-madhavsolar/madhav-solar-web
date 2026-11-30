@@ -1,0 +1,606 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* <Reveal /> writes only the values it changes from these. Not inherited, so a
+   reveal nested in another starts from the defaults rather than its parent's. */
+@property --reveal-shift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 18px;
+}
+
+@property --reveal-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-sun: var(--sun);
+  --color-sun-strong: var(--sun-strong);
+  --color-sun-soft: var(--sun-soft);
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-on-ink: var(--on-ink);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: #ffffff;
+  --color-info: var(--info);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-strong: var(--whatsapp-strong);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-poppins);
+
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+
+  --shadow-card: 0 1px 2px rgb(16 24 16 / 0.05), 0 8px 24px -12px rgb(16 24 16 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 24 16 / 0.06), 0 22px 40px -20px rgb(16 24 16 / 0.28);
+}
+
+:root {
+  /* The site is light only, by decision. Green and orange come from the logo; the
+     near-black bands come from the brand's banners. */
+  --background: #ffffff;
+  --foreground: #131913;
+  --card: #ffffff;
+  --muted: #f5f8f2;
+  --muted-foreground: #586458;
+  --secondary: #eff3ec;
+  --secondary-foreground: #232a23;
+  /* #4aab3d is the brand's green, but white on it fails AA, so anything carrying
+     white text uses this darker step and the bright one stays decorative. */
+  --primary: #2b8128;
+  --primary-foreground: #ffffff;
+  --brand: #4aab3d;
+  --accent: #e8f5e4;
+  --accent-foreground: #1f651d;
+  --sun: #f28a1e;
+  --sun-strong: #b25d04;
+  --sun-soft: #fdf1e2;
+  --ink: #0d120e;
+  --ink-raised: #181f19;
+  --on-ink: #f4f7f1;
+  --on-ink-muted: #b9c4b9;
+  --border: #e3e8df;
+  --input: #cfd6ca;
+  --ring: #2b8128;
+  --success: #1f7a38;
+  --warning: #99570a;
+  --destructive: #c0271d;
+  --info: #1c6fb5;
+  --whatsapp: #25d366;
+  --whatsapp-strong: #0f7a42;
+
+  --scrollbar-thumb: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+
+  /* Controls answer quickly; entrances take longer because they are meant to be seen. */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-reveal: 620ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 30%, transparent);
+  }
+
+  /* One scrollbar everywhere: a slim rounded thumb with no track or arrows. */
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border: 2px solid transparent;
+      background-clip: content-box;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+
+  /* --- Scroll reveal. Hidden until <RevealObserver /> releases it. --- */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--reveal-shift, 18px)) scale(var(--reveal-scale, 1));
+    transition:
+      opacity var(--motion-reveal) var(--ease-entrance) var(--reveal-delay, 0ms),
+      transform calc(var(--motion-reveal) * 1.3) var(--ease-entrance) var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Above the fold: plays from first paint with CSS alone, so a page's heading,
+     usually its largest paint, never waits for JavaScript. */
+  [data-reveal="load"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: reveal-in var(--motion-reveal) var(--ease-entrance) var(--reveal-delay, 0ms) both;
+  }
+
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--reveal-shift, 18px)) scale(var(--reveal-scale, 1));
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes drawer-right-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-site {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-site {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* --- Brand motifs, drawn from the company's banners. --- */
+
+  /* The green block behind a word or two. */
+  .label-block {
+    display: inline-block;
+    background: var(--brand);
+    color: var(--ink);
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.2em 0.65em;
+  }
+
+  /* Outlined display type, as on the banners. Only for large headings on dark bands. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--on-ink);
+    paint-order: stroke fill;
+  }
+
+  @supports not (-webkit-text-stroke: 1px white) {
+    .text-outline {
+      color: var(--on-ink);
+    }
+  }
+
+  /* The stepped top edge the banners cut their photos with. */
+  .notch-clip {
+    clip-path: url(#notch-clip);
+  }
+
+  .prose-site {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-links: var(--primary);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-bullets: var(--brand);
+    --tw-prose-counters: var(--primary);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--brand);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border);
+  }
+
+  /* --- Continuous motion. All of it stops under reduced motion, below. --- */
+
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-width: 100%;
+    justify-content: space-around;
+  }
+
+  .marquee[data-ready] .marquee-track {
+    animation: marquee-move var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee-move {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 620ms var(--ease-out-soft);
+  }
+
+  .sheen:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* The photo in a card eases forward when the card is hovered. */
+  .zoom-on-hover {
+    transition: transform 700ms var(--ease-out-soft);
+  }
+
+  .group:hover .zoom-on-hover {
+    transform: scale(1.05);
+  }
+
+  /* --- Hero water spray: droplets arcing off the nozzle in the photo. --- */
+  .spray-drop {
+    position: absolute;
+    width: var(--size, 5px);
+    height: var(--size, 5px);
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff, #bfe6ff 55%, rgb(120 195 245 / 0.7));
+    opacity: 0;
+    animation: spray-arc var(--time, 2.2s) cubic-bezier(0.3, 0.45, 0.6, 1) var(--delay, 0s) infinite;
+  }
+
+  @keyframes spray-arc {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.5);
+    }
+    12% {
+      opacity: 0.95;
+    }
+    55% {
+      transform: translate(calc(var(--dx) * 0.6), var(--dy)) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), calc(var(--dy) * 0.45)) scale(0.75);
+    }
+  }
+
+  .float-slow {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  @keyframes float-y {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .spin-slow {
+    animation: spin-slow 26s linear infinite;
+    transform-origin: center;
+  }
+
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .whatsapp-pulse::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--whatsapp);
+    z-index: -1;
+    animation: pulse-ring 2.6s var(--ease-out-soft) infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(1.65);
+      opacity: 0;
+    }
+  }
+
+  /* A reading progress line across the top, driven by the scroll position itself. */
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 70;
+    height: 3px;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--brand), var(--sun));
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes grow-x {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Bars that fill when their section is revealed. */
+  .fill-bar {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1400ms var(--ease-out-soft) 200ms;
+  }
+
+  [data-revealed] .fill-bar {
+    transform: scaleX(1);
+  }
+
+  /* --- Water travelling along the system diagram's pipe. --- */
+  .pipe-flow {
+    background-image: linear-gradient(90deg, transparent, var(--brand) 40%, #9be58f 50%, transparent 60%);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: pipe-flow 3.6s linear infinite;
+  }
+
+  @keyframes pipe-flow {
+    from {
+      background-position: -60% 0;
+    }
+    to {
+      background-position: 160% 0;
+    }
+  }
+
+  /* --- The robot crossing the panels on its page. --- */
+  .robot-body {
+    animation: robot-travel 13s linear infinite;
+  }
+
+  .robot-clean {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: robot-clean 13s linear infinite;
+  }
+
+  .robot-brush {
+    animation: robot-brush 0.9s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .robot-signal {
+    animation: robot-signal 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* One pass, a pause on the finished panels, then a soft restart: running it back
+     would look as if the robot were putting the dust back on. */
+  @keyframes robot-travel {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    4% {
+      opacity: 1;
+    }
+    80%,
+    92% {
+      opacity: 1;
+      transform: translateX(var(--robot-distance, 400px));
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(var(--robot-distance, 400px));
+    }
+  }
+
+  @keyframes robot-clean {
+    0% {
+      opacity: 1;
+      transform: scaleX(0.02);
+    }
+    80%,
+    92% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes robot-brush {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes robot-signal {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.6);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The OS asked for less motion, so non-essential animation is dropped rather than
+   merely shortened, and everything rests in its finished state. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .fill-bar {
+    transform: none !important;
+  }
+
+  .spray-drop,
+  .whatsapp-pulse::before {
+    display: none;
+  }
+
+  .marquee[data-ready] .marquee-track,
+  .pipe-flow,
+  .float-slow,
+  .spin-slow,
+  .robot-body,
+  .robot-clean,
+  .robot-brush,
+  .robot-signal {
+    animation: none !important;
+  }
+
+  .robot-clean {
+    transform: scaleX(0.5);
+  }
+}
