@@ -88,7 +88,12 @@ export default async function ProductPage({ params }: PageProps) {
             </Reveal>
 
             <Reveal immediate delay={90}>
-              <EnquiryForm name={product.name} slug={product.slug} price={product.price} />
+              <EnquiryForm
+                name={product.name}
+                slug={product.slug}
+                price={product.price}
+                imageUrl={product.images[0]?.url ?? null}
+              />
             </Reveal>
 
             <Reveal immediate delay={130} as="ul" className="flex flex-col gap-2.5">

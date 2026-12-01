@@ -1,40 +1,53 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { MinusIcon, PlusIcon } from "lucide-react";
+import { CheckCircle2Icon, ShoppingCartIcon } from "lucide-react";
 
 import { WhatsappIcon } from "@/components/marketing/brand-icons";
 import { ctaVariants } from "@/components/marketing/cta-link";
 import { formatPrice } from "@/lib/format";
 
+import { MAX_CART_LINES, NOTE_LIMIT, addToCart, openCart, type AddResult } from "./cart-store";
+import { QuantityStepper } from "./quantity-stepper";
+import { useCart } from "./use-cart";
 import { openWhatsapp, productEnquiryMessage, whatsappUrl } from "./whatsapp";
 
-const MAX_QUANTITY = 100000;
-const NOTE_LIMIT = 500;
-
-/** Quantity and a note become a WhatsApp message to the sales team, ready to send. */
+/**
+ * Quantity and a note either go straight to WhatsApp for this one product, or into
+ * the cart, which sends several products in one message.
+ */
 export function EnquiryForm({
   name,
   slug,
   price,
+  imageUrl,
 }: {
   name: string;
   slug: string;
   price: number;
+  imageUrl: string | null;
 }) {
-  // Text while typing, so the box can be empty on the way to a new number.
-  const [quantityText, setQuantityText] = useState("1");
+  const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
+  const [lastAdd, setLastAdd] = useState<AddResult | null>(null);
 
-  const quantity = Math.min(MAX_QUANTITY, Math.max(1, Number.parseInt(quantityText, 10) || 1));
+  const { lines } = useCart();
+  const inCart = lines.filter((line) => line.slug === slug).reduce((sum, line) => sum + line.quantity, 0);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     openWhatsapp(productEnquiryMessage({ name, slug, price, quantity, note }));
   }
 
-  const stepClass =
-    "flex size-11 items-center justify-center text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40";
+  function add() {
+    const result = addToCart({ slug, name, price, imageUrl }, quantity, note);
+    setLastAdd(result);
+    if (result !== "full") {
+      // Ready for the next size of the same product.
+      setQuantity(1);
+      setNote("");
+    }
+  }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-border bg-muted p-5">
@@ -43,36 +56,7 @@ export function EnquiryForm({
           <label htmlFor="quantity" className="text-sm font-semibold">
             Quantity
           </label>
-          <div className="flex w-fit items-center overflow-hidden rounded-lg border border-input bg-white">
-            <button
-              type="button"
-              className={stepClass}
-              aria-label="Decrease quantity"
-              disabled={quantity <= 1}
-              onClick={() => setQuantityText(String(quantity - 1))}
-            >
-              <MinusIcon className="size-4" aria-hidden />
-            </button>
-            <input
-              id="quantity"
-              name="quantity"
-              inputMode="numeric"
-              autoComplete="off"
-              value={quantityText}
-              onChange={(event) => setQuantityText(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              onBlur={() => setQuantityText(String(quantity))}
-              className="tabular h-11 w-16 border-x border-input bg-transparent text-center font-semibold focus-visible:outline-none"
-            />
-            <button
-              type="button"
-              className={stepClass}
-              aria-label="Increase quantity"
-              disabled={quantity >= MAX_QUANTITY}
-              onClick={() => setQuantityText(String(quantity + 1))}
-            >
-              <PlusIcon className="size-4" aria-hidden />
-            </button>
-          </div>
+          <QuantityStepper id="quantity" value={quantity} onChange={setQuantity} />
         </div>
 
         <div className="text-right" aria-live="polite">
@@ -97,14 +81,46 @@ export function EnquiryForm({
         />
       </div>
 
-      <button type="submit" className={ctaVariants({ variant: "whatsapp", size: "lg", className: "w-full" })}>
-        <WhatsappIcon />
-        Send enquiry on WhatsApp
-      </button>
+      <div className="flex flex-col gap-2.5">
+        <button type="button" onClick={add} className={ctaVariants({ variant: "outline", size: "lg", className: "w-full" })}>
+          <ShoppingCartIcon />
+          Add to cart
+        </button>
+        <button type="submit" className={ctaVariants({ variant: "whatsapp", size: "lg", className: "w-full" })}>
+          <WhatsappIcon />
+          Send enquiry on WhatsApp
+        </button>
+      </div>
 
-      <p className="text-center text-xs text-muted-foreground">
-        Opens WhatsApp with your enquiry written out. Just press send and our team will reply.
-      </p>
+      <div aria-live="polite" className="text-center text-sm">
+        {lastAdd === "full" ? (
+          <p className="text-destructive">
+            Your cart holds up to {MAX_CART_LINES} products. Send it, or remove one, before adding more.{" "}
+            <button type="button" onClick={openCart} className="font-semibold underline underline-offset-2">
+              View cart
+            </button>
+          </p>
+        ) : inCart ? (
+          <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+            <CheckCircle2Icon className="size-4 text-primary" aria-hidden />
+            <span>
+              {lastAdd ? "Added. " : ""}
+              {inCart} in your cart.
+            </span>
+            <button
+              type="button"
+              onClick={openCart}
+              className="font-semibold text-primary underline underline-offset-2 hover:no-underline"
+            >
+              View cart
+            </button>
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Send this product now, or add it to your cart and send several in one message.
+          </p>
+        )}
+      </div>
 
       <noscript>
         <a href={whatsappUrl(`Hello, I would like to enquire about ${name}.`)} className="text-sm font-medium text-primary underline">

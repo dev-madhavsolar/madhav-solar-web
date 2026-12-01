@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon, ImageOffIcon } from "lucide-react";
+import { ImageOffIcon } from "lucide-react";
 
 import { Reveal } from "@/components/motion/reveal";
+import { AddToCartButton } from "@/features/enquiry/add-to-cart-button";
 import type { Product } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -72,12 +73,9 @@ export function ProductCard({
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <p className="font-display text-base font-semibold sm:text-lg">{formatPrice(product.price)}</p>
-          <span
-            aria-hidden
-            className="flex size-8 items-center justify-center rounded-full bg-accent sm:size-9 text-accent-foreground transition-colors duration-base group-hover:bg-primary group-hover:text-primary-foreground"
-          >
-            <ArrowRightIcon className="size-4 transition-transform duration-base group-hover:translate-x-0.5" />
-          </span>
+          <AddToCartButton
+            product={{ slug: product.slug, name: product.name, price: product.price, imageUrl: image?.url ?? null }}
+          />
         </div>
       </div>
     </Reveal>

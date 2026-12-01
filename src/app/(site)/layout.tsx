@@ -5,6 +5,7 @@ import { NotchClipDefs } from "@/components/marketing/motifs";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { RevealObserver } from "@/components/motion/reveal-observer";
+import { CartDrawer } from "@/features/enquiry/cart-drawer";
 import { GENERAL_ENQUIRY_MESSAGE, whatsappUrl } from "@/features/enquiry/whatsapp";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 
@@ -35,6 +36,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         <WhatsappIcon className="size-7" />
       </a>
+      <CartDrawer />
       <RevealObserver />
       <JsonLd schema={organizationSchema()} />
       <JsonLd schema={websiteSchema()} />

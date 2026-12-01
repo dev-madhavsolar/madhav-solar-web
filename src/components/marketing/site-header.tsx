@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRightIcon, MailIcon, MapPinIcon, MenuIcon, PhoneIcon, XIcon } from "lucide-react";
 
 import { mainNav, siteConfig } from "@/config/site";
+import { CartButton } from "@/features/enquiry/cart-button";
 import { GENERAL_ENQUIRY_MESSAGE, whatsappUrl } from "@/features/enquiry/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -117,6 +118,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <CartButton />
             <CtaAnchor
               href={whatsappUrl(GENERAL_ENQUIRY_MESSAGE)}
               target="_blank"

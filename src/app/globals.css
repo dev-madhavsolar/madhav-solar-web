@@ -224,6 +224,15 @@
       transform: translateX(100%);
     }
   }
+
+  @keyframes cart-bump {
+    0% {
+      transform: scale(0.5);
+    }
+    60% {
+      transform: scale(1.2);
+    }
+  }
 }
 
 @layer components {
