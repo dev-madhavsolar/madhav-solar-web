@@ -13,6 +13,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   tone = "primary",
   busy,
   onConfirm,
@@ -22,6 +23,8 @@ export function ConfirmDialog({
   title: string;
   description: React.ReactNode;
   confirmLabel?: string;
+  /** For when the action is itself a cancellation, and "Cancel" would read both ways. */
+  cancelLabel?: string;
   tone?: "primary" | "danger";
   busy?: boolean;
   onConfirm: () => void;
@@ -67,7 +70,7 @@ export function ConfirmDialog({
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="outline" onClick={onCancel} disabled={busy}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             variant={tone === "danger" ? "danger" : "primary"}
