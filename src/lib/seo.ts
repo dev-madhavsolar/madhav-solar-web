@@ -135,7 +135,7 @@ export function organizationSchema() {
     sameAs: socialLinks.map((link) => link.href),
     contactPoint: siteConfig.phones.map((phone) => ({
       "@type": "ContactPoint",
-      contactType: phone.label === "Sales" ? "sales" : "customer support",
+      contactType: "sales",
       telephone: phone.tel,
       email: siteConfig.email,
       areaServed: "IN",

@@ -15,12 +15,10 @@ export const siteConfig = {
   locale: "en_IN",
 
   /** The number enquiries go to on WhatsApp, in international format without the "+". */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918980009230",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918980009242",
 
-  phones: [
-    { label: "Sales", display: "+91 89800 09230", tel: "+918980009230" },
-    { label: "Support", display: "+91 90336 99434", tel: "+919033699434" },
-  ],
+  /** The same number as WhatsApp, by decision: it is the only one the business publishes. */
+  phones: [{ display: "+91 89800 09242", tel: "+918980009242" }],
   email: "Sales@madhavsolarclean.com",
 
   address: {
