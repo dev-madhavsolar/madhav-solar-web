@@ -19,7 +19,7 @@ export const siteConfig = {
 
   /** The same number as WhatsApp, by decision: it is the only one the business publishes. */
   phones: [{ display: "+91 89800 09242", tel: "+918980009242" }],
-  email: "Sales@madhavsolarclean.com",
+  email: "Sales@madhavsolarcleaning.com",
 
   address: {
     street:
