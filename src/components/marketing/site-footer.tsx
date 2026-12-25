@@ -111,9 +111,22 @@ export async function SiteFooter() {
 
       <div className="border-t border-on-ink/10">
         <div className="container-site flex flex-col items-center justify-between gap-3 py-5 text-xs text-on-ink-muted sm:flex-row">
-          <p>
-            © {siteConfig.foundingYear}–{new Date().getFullYear()} {siteConfig.name}. All rights reserved.
-          </p>
+          <div className="flex flex-col gap-1 text-center sm:text-left">
+            <p>
+              © {siteConfig.foundingYear}–{new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+            </p>
+            <p>
+              Developed by{" "}
+              <a
+                href={siteConfig.developer.url}
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-on-ink transition-colors hover:text-brand"
+              >
+                {siteConfig.developer.name}
+              </a>
+            </p>
+          </div>
           <DotRow className="hidden text-brand/60 lg:inline-flex" />
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1">
             {footerLegalNav.map((item) => (
