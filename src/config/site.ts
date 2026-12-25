@@ -37,6 +37,9 @@ export const siteConfig = {
 
   /** The sister site where cleaning is sold as a service. */
   servicesUrl: "https://solarcleaning.in/",
+
+  /** The company that built this site, credited in the footer. */
+  developer: { name: "Madhav Technology", url: "https://madhavcrm.in" },
 } as const;
 
 export const fullAddress = `${siteConfig.address.street}, ${siteConfig.address.city} ${siteConfig.address.postalCode}, ${siteConfig.address.region}, ${siteConfig.address.countryName}`;
